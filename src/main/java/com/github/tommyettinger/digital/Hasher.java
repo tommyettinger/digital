@@ -709,6 +709,72 @@ public final class Hasher {
     }
 
     /**
+     * This is one of the "Current best known functions" found at
+     * <a href="https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7469304173">Hash-Prospector's Issue 19</a>.
+     * It was found by TheIronBorn, has the second-lowest bias of any currently-known mixer of this type,
+     * and has a much better bit-correlation value than the one with the lowest bias.
+     * <br>
+     * As the "1" of the randomize int variants, this is the fastest int-to-int mixer.
+     * <br>
+     * When given 0, this returns 0.
+     * <br>
+     * {@code bias = 0.09600395938603984}
+     *
+     * @param x any int
+     * @return any int; may be any int, with one output matched to one input exactly.
+     */
+    public static int randomize1Int(int x){
+        x = BitConversion.imul(x ^ x >>> 16, 0x30fcd54d);
+        x = BitConversion.imul(x ^ x >>> 15, 0xd1ca34d7);
+        return x ^ x >>> 15;
+    }
+
+    /**
+     * This is one of the "Current best known functions" found at
+     * <a href="https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7249532623">Hash-Prospector's Issue 19</a>.
+     * This actually was found later,
+     * <a href="https://github.com/tommyettinger/smhasher-with-junk/blob/master/smhasher3/Notes.md">here</a>.
+     * <br>
+     * As the "2" of the randomize int variants, this is not the fastest int-to-int mixer, but may be close.
+     * <br>
+     * When given 0, this will not return 0.
+     * <br>
+     * {@code bias = 0.027923254122414237}
+     *
+     * @param x any int
+     * @return any int; may be any int, with one output matched to one input exactly.
+     */
+    public static int randomize2Int(int x){
+        x ^= x >>> 17;
+        x += BitConversion.imul(x, x) | 0x14f3;
+        x ^= x >>> 18;
+        x += BitConversion.imul(x, x) | 0x1a1;
+        return x ^ x >>> 13;
+    }
+
+    /**
+     * This is "triple32inc" found by
+     * <a href="https://github.com/skeeto/hash-prospector#three-round-functions">Hash-Prospector</a>.
+     * It should be indistinguishable from a perfect pseudo-random function.
+     * <br>
+     * As the "3" of the randomize int variants, this is the slowest int-to-int mixer (probably) but the most thorough.
+     * <br>
+     * When given 0, this will not return 0.
+     * <br>
+     * {@code bias = 0.020829410544597495}
+     *
+     * @param x any int
+     * @return a different int; may be any int, with one output matched to one input exactly.
+     */
+    public static int randomize3Int(int x){
+        ++x;
+        x = BitConversion.imul(x ^ x >>> 17, 0xed5ad4bb);
+        x = BitConversion.imul(x ^ x >>> 11, 0xac4c1b51);
+        x = BitConversion.imul(x ^ x >>> 15, 0x31848bab);
+        return x ^ x >>> 14;
+    }
+
+    /**
      * Constructs a Hasher by hashing {@code seed} with {@link #hash64(long, CharSequence)}, and then running the result
      * through {@link #randomize3(long)}. This is the same as calling the constructor {@link #Hasher(long)} and passing
      * it {@code randomize3(hash64(1L, seed))} .
