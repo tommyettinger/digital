@@ -778,7 +778,6 @@ public final class Hasher {
         x = BitConversion.imul(x ^ x >>> 15, 0x31848bab);
         return x ^ x >>> 14;
     }
-
     /**
      * This is "double32qoa" found by
      * <a href="https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7859902673">Hash-Prospector's Issue 19</a>.
@@ -786,9 +785,11 @@ public final class Hasher {
      * <a href="https://github.com/tommyettinger/smhasher-with-junk/blob/master/smhasher3/Notes.md">here</a>.
      * It should be indistinguishable from a perfect pseudo-random function.
      * <br>
-     * As the "4" of the randomize int variants, this is the slowest int-to-int mixer, but the highest quality.
+     * As the "4" of the randomize int variants, this is the slowest int-to-int mixer, but the second-highest quality.
      * It should be about 11% slower than {@link #randomize3Int(int)}, though the measurement checked C++ code.
-     * It should still take a fraction of a nanosecond on modern hardware.
+     * It should still take a fraction of a nanosecond on modern hardware. It should perform identically to
+     * {@link #randomize5Int(int)}. The main reason to prefer randomize5Int() is that it has lower bias recorded by
+     * hash-prospector, but there are various ways of measuring that and this might do better with some of them.
      * <br>
      * When given 0, this will not return 0; this actually has no fixed-points at all.
      * <br>
@@ -802,6 +803,34 @@ public final class Hasher {
         x += BitConversion.imul(x, x) | 2813;
         x ^= (x << 12 | x >>> 20) ^ (x << 19 | x >>> 13);
         x += BitConversion.imul(x, x) | 2989;
+        return x ^ (x << 14 | x >>> 18) ^ (x << 19 | x >>> 13);
+    }
+
+    /**
+     * This is a "double32qoa" found by
+     * <a href="https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7859902673">Hash-Prospector's Issue 19</a>.
+     * This actually was found later,
+     * <a href="https://github.com/tommyettinger/smhasher-with-junk/blob/master/smhasher3/Notes.md">here</a>.
+     * It should be indistinguishable from a perfect pseudo-random function.
+     * <br>
+     * As the "5" of the randomize int variants, this is the slowest int-to-int mixer, but the highest quality.
+     * It should be about 11% slower than {@link #randomize3Int(int)}, though the measurement checked C++ code.
+     * It should still take a fraction of a nanosecond on modern hardware. It should perform identically to
+     * {@link #randomize4Int(int)}. The main reason to consider randomize4Int() is that it has no fixed-points.
+     * <br>
+     * When given 0, this will not return 0.
+     * This has a fixed-point at 0x5C853EC1, meaning it returns 0x5C853EC1 when given 0x5C853EC1 .
+     * <br>
+     * {@code exact bias: 0.019965318640376234}
+     *
+     * @param x any int
+     * @return a different int; may be any int, with one output matched to one input exactly.
+     */
+    public static int randomize5Int(int x){
+        x ^= x >>> 15;
+        x += BitConversion.imul(x, x) | 0x2ff3;
+        x ^= (x << 12 | x >>> 20) ^ (x << 19 | x >>> 13);
+        x += BitConversion.imul(x, x) | 0x31a3;
         return x ^ (x << 14 | x >>> 18) ^ (x << 19 | x >>> 13);
     }
 
