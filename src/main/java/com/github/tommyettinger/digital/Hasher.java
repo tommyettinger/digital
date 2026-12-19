@@ -711,12 +711,13 @@ public final class Hasher {
     /**
      * This is one of the "Current best known functions" found at
      * <a href="https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7469304173">Hash-Prospector's Issue 19</a>.
-     * It was found by TheIronBorn, has the second-lowest bias of any currently-known mixer of this type,
-     * and has a much better bit-correlation value than the one with the lowest bias.
+     * It was found by TheIronBorn and has the second-lowest bias of any currently-known mixer of this type (2-round
+     * mixers using only xorshift and multiply). It has a much better bit-correlation value than the one with the
+     * lowest bias of the same type.
      * <br>
      * As the "1" of the randomize int variants, this is the fastest int-to-int mixer.
      * <br>
-     * When given 0, this returns 0.
+     * When given 0, this returns 0. 0 is the only fixed-point this has.
      * <br>
      * {@code bias = 0.09600395938603984}
      *
@@ -738,6 +739,7 @@ public final class Hasher {
      * As the "2" of the randomize int variants, this is not the fastest int-to-int mixer, but may be close.
      * <br>
      * When given 0, this will not return 0.
+     * This has a fixed-point at 0x5C94D0A1, meaning it returns 0x5C94D0A1 when given 0x5C94D0A1 .
      * <br>
      * {@code bias = 0.027923254122414237}
      *
@@ -757,9 +759,12 @@ public final class Hasher {
      * <a href="https://github.com/skeeto/hash-prospector#three-round-functions">Hash-Prospector</a>.
      * It should be indistinguishable from a perfect pseudo-random function.
      * <br>
-     * As the "3" of the randomize int variants, this is the slowest int-to-int mixer (probably) but the most thorough.
+     * As the "3" of the randomize int variants, this is slower than the "1" and possibly the "2" int-to-int mixers, but
+     * is also the second-most thorough at mixing bits. The "4" variant is a tiny bit better at mixing at a roughly 11%
+     * cost to performance.
      * <br>
      * When given 0, this will not return 0.
+     * This has a fixed-point at 0x4C475D4D, meaning it returns 0x4C475D4D when given 0x4C475D4D .
      * <br>
      * {@code bias = 0.020829410544597495}
      *
@@ -772,6 +777,32 @@ public final class Hasher {
         x = BitConversion.imul(x ^ x >>> 11, 0xac4c1b51);
         x = BitConversion.imul(x ^ x >>> 15, 0x31848bab);
         return x ^ x >>> 14;
+    }
+
+    /**
+     * This is "double32qoa" found by
+     * <a href="https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7859902673">Hash-Prospector's Issue 19</a>.
+     * This actually was found later,
+     * <a href="https://github.com/tommyettinger/smhasher-with-junk/blob/master/smhasher3/Notes.md">here</a>.
+     * It should be indistinguishable from a perfect pseudo-random function.
+     * <br>
+     * As the "4" of the randomize int variants, this is the slowest int-to-int mixer, but the highest quality.
+     * It should be about 11% slower than {@link #randomize3Int(int)}, though the measurement checked C++ code.
+     * It should still take a fraction of a nanosecond on modern hardware.
+     * <br>
+     * When given 0, this will not return 0; this actually has no fixed-points at all.
+     * <br>
+     * {@code exact bias: 0.020228232477912965}
+     *
+     * @param x any int
+     * @return a different int; may be any int, with one output matched to one input exactly.
+     */
+    public static int randomize4Int(int x){
+        x ^= x >>> 15;
+        x += BitConversion.imul(x, x) | 2813;
+        x ^= (x << 12 | x >>> 20) ^ (x << 19 | x >>> 13);
+        x += BitConversion.imul(x, x) | 2989;
+        return x ^ (x << 14 | x >>> 18) ^ (x << 19 | x >>> 13);
     }
 
     /**
