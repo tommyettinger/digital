@@ -6051,6 +6051,39 @@ public class Base {
     }
 
     /**
+     * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
+     * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
+     * and "on", but will also match any word starting with "t", "y", or "on".
+     *
+     * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
+     * @return the boolean that source represents
+     */
+    public static boolean readBooleanPermissive(final CharSequence source) {
+        return readBooleanPermissive(source, 0, source == null ? 0 : source.length());
+    }
+
+    /**
+     * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
+     * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
+     * and "on", but will also match any word starting with "t", "y", or "on".
+     *
+     * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
+     * @param start  the (inclusive) first character position in source to read
+     * @param end    the (exclusive) last character position in source to read
+     * @return the boolean that source represents
+     */
+    public static boolean readBooleanPermissive(CharSequence source, int start, int end) {
+        int len;
+        if (source == null || start < 0 || end <= 0 || end - start <= 0 || (len = source.length()) - start <= 0 || end > len)
+            return false;
+        return source.charAt(start) == 't' || source.charAt(start) == 'T'
+                || source.charAt(start) == 'y' || source.charAt(start) == 'Y' || source.charAt(start) == '1' ||
+                (end - start >= 2 &&
+                        (source.charAt(start) == 'o' || source.charAt(start) == 'O') &&
+                        (source.charAt(start + 1) == 'n' || source.charAt(start + 1) == 'N'));
+    }
+
+    /**
      * Given a String containing boolean items in Java syntax, separated by instances of delimiter, returns those values
      * as a boolean array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      *
