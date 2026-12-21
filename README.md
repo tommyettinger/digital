@@ -16,13 +16,13 @@ To add to an existing project...
 In your `core/build.gradle`'s dependencies, add:
 
 ```groovy
-api "com.github.tommyettinger:digital:0.10.3"
+api "com.github.tommyettinger:digital:0.10.4"
 ```
 
 If you have a GWT module, then in `html/build.gradle`'s dependencies, add:
 
 ```groovy
-api "com.github.tommyettinger:digital:0.10.3:sources"
+api "com.github.tommyettinger:digital:0.10.4:sources"
 ```
 
 And also for GWT, add this line to `GdxDefinition.gwt.xml`:
@@ -36,7 +36,12 @@ any other submodules that depend on core. You might be depending on this
 for any number of reasons, but platform-independent code is a common thread.
 
 Projects made with gdx-liftoff already use JitPack.io as a repo for
-dependencies; nothing needs to change there.
+dependencies; nothing needs to change there. If you didn't make your project
+with gdx-liftoff, follow the appropriate instructions for your build tool
+[on JitPack's site](https://jitpack.io/#tommyettinger/digital/b4e541811f).
+You can also see which commits have been pushed recently on JitPack, and can
+request individual commits even before they have been released.
+
 
 ## What is it?
 
@@ -368,14 +373,14 @@ To depend on digital with Gradle, add this to your dependencies (in
 your core module's `build.gradle`, for libGDX projects):
 
 ```groovy
-api "com.github.tommyettinger:digital:0.10.3"
+api "com.github.tommyettinger:digital:0.10.4"
 ```
 
 If you target GWT using libGDX, you will also need this in your
 html module's `build.gradle`:
 
 ```groovy
-api "com.github.tommyettinger:digital:0.10.3:sources"
+api "com.github.tommyettinger:digital:0.10.4:sources"
 ```
 
 If you target GWT, it needs to be told about these changes in your `GdxDefinition.gwt.xml`
@@ -415,13 +420,13 @@ Sonatype is introducing a whole new class of security vulnerability by limiting
 releases for open source projects. Now that's innovative!
 
 > Improve Developer Productivity
-Give your developers time back to focus on building software, not fixing it.
+> Give your developers time back to focus on building software, not fixing it.
 
 As a software developer, Sonatype wants me to build software, just not very
 much of it!
 
 > Reduce Open Source and AI Risk
-Gain visibility, block malicious open source, and fix vulnerabilities faster.
+> Gain visibility, block malicious open source, and fix vulnerabilities faster.
 
 Wow, I would love a month delay between fixes! That's much faster, right?
 
