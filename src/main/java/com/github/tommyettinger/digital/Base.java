@@ -6092,9 +6092,84 @@ public class Base {
     }
 
     /**
+     * Converts the given {@code value} to a String that can be read by {@link #readBooleanPermissive(CharSequence)}.
+     * This uses 1 char, either "1" for true or "0" for false.
+     *
+     * @param value any boolean
+     * @return a new String containing {@code value} as "1" or "0"
+     */
+    public static String dense(boolean value) {
+        return value ? "1" : "0";
+    }
+
+    /**
+     * Converts the given {@code value} to a String that can be read by {@link #readBooleanPermissive(CharSequence)},
+     * appending the result to {@code sb}. This uses 1 char, either "1" for true or "0" for false.
+     * This also accepts {@link StringBuffer}, {@link java.nio.CharBuffer}, and other CharSequence and Appendable types.
+     *
+     * @param sb a non-null StringBuilder (or similar) that will be modified (appended to)
+     * @param value any boolean
+     * @return {@code sb}, with the encoded {@code value} appended as "1" or "0"
+     * @param <T> any type that is both a CharSequence and an Appendable, such as StringBuilder, StringBuffer, or CharBuffer
+     */
+    public static <T extends CharSequence & Appendable> T appendDense(T sb, boolean value) {
+        try {
+            sb.append(value ? '1' : '0');
+        } catch (IOException ignored) {
+        }
+        return sb;
+    }
+
+    /**
+     * Given a boolean array and a delimiter to separate the items of that array, produces a String containing all
+     * booleans from elements, in a way Java can read each item as a literal, separated by delimiter.
+     *
+     * @param delimiter the separator to put between values
+     * @param elements  a boolean array; if null, this returns an empty String
+     * @return a String containing all values in elements, written as "true" or "false", separated by delimiter
+     */
+    public static String joinDense(CharSequence delimiter, boolean[] elements) {
+        if (elements == null || elements.length == 0)
+            return "";
+        StringBuilder sb = new StringBuilder(elements.length * (5 + delimiter.length()));
+        appendDense(sb, elements[0]);
+        for (int i = 1; i < elements.length; i++) {
+            sb.append(delimiter);
+            appendDense(sb, elements[i]);
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Given a boolean array, a delimiter to separate the items of that array, and a StringBuilder to append to, appends to
+     * the StringBuilder all values from elements, in a way Java can read each item as a literal, separated by delimiter.
+     * This also accepts {@link StringBuffer}, {@link java.nio.CharBuffer}, and other CharSequence and Appendable types.
+     *
+     * @param sb        the StringBuilder (or similar) to append to; if null, this returns null
+     * @param delimiter the separator to put between values
+     * @param elements  a boolean array; if null, this returns sb without changes
+     * @return {@code sb}, with {@code elements} appended
+     * @param <T> any type that is both a CharSequence and an Appendable, such as StringBuilder, StringBuffer, or CharBuffer
+     */
+    public static <T extends CharSequence & Appendable> T appendJoinedDense(T sb, CharSequence delimiter, boolean[] elements) {
+        if (sb == null || elements == null || elements.length == 0)
+            return sb;
+        appendDense(sb, elements[0]);
+        try {
+            for (int i = 1; i < elements.length; i++) {
+                sb.append(delimiter);
+                appendDense(sb, elements[i]);
+            }
+        } catch (IOException ignored) {
+        }
+        return sb;
+    }
+
+    /**
      * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
      * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
      * and "on", but will also match any word starting with "t", "y", or "on".
+     * This can also read the output of {@link #dense(boolean)} and {@link #appendDense(CharSequence, boolean)}.
      *
      * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
      * @return the boolean that source represents
@@ -6107,6 +6182,7 @@ public class Base {
      * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
      * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
      * and "on", but will also match any word starting with "t", "y", or "on".
+     * This can also read the output of {@link #dense(boolean)} and {@link #appendDense(CharSequence, boolean)}.
      *
      * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
      * @param start  the (inclusive) first character position in source to read
@@ -6117,8 +6193,9 @@ public class Base {
         int len;
         if (source == null || start < 0 || end <= 0 || end - start <= 0 || (len = source.length()) - start <= 0 || end > len)
             return false;
-        return source.charAt(start) == 't' || source.charAt(start) == 'T'
-                || source.charAt(start) == 'y' || source.charAt(start) == 'Y' || source.charAt(start) == '1' ||
+        return source.charAt(start) == '1' ||
+                source.charAt(start) == 't' || source.charAt(start) == 'T'
+                || source.charAt(start) == 'y' || source.charAt(start) == 'Y' ||
                 (end - start >= 2 &&
                         (source.charAt(start) == 'o' || source.charAt(start) == 'O') &&
                         (source.charAt(start + 1) == 'n' || source.charAt(start + 1) == 'N'));
@@ -6130,6 +6207,8 @@ public class Base {
      * If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * This is meant to match "t", "true", "y", "yes", "1",
      * and "on", but will also match any word starting with "t", "y", or "on".
+     * This can also read the output of {@link #joinDense(CharSequence, boolean[])} and
+     * {@link #appendJoinedDense(CharSequence, CharSequence, boolean[])}.
      *
      * @param source     a String of boolean literals (as {@link #readBooleanPermissive(CharSequence)} understands them), separated by a delimiter, with no trailing delimiter
      * @param delimiter  the String that separates values in the source
@@ -6162,6 +6241,8 @@ public class Base {
      * If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * This is meant to match "t", "true", "y", "yes", "1",
      * and "on", but will also match any word starting with "t", "y", or "on".
+     * This can also read the output of {@link #joinDense(CharSequence, boolean[])} and
+     * {@link #appendJoinedDense(CharSequence, CharSequence, boolean[])}.
      *
      * @param source    a String of boolean literals (as {@link #readBooleanPermissive(CharSequence)} understands them), separated by a delimiter, with no trailing delimiter
      * @param delimiter the String that separates values in the source
