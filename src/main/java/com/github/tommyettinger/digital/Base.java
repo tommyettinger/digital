@@ -5949,6 +5949,148 @@ public class Base {
         return charSplitReadable(source, delimiter, 0, source == null ? 0 : source.length());
     }
 
+
+    /**
+     * Converts the given {@code value} to a String that Java can read in as a literal.
+     * This uses 4 chars for "true" or 5 chars for "false".
+     *
+     * @param value any boolean
+     * @return a new String containing {@code value} as "true" or "false"
+     */
+    public static String readable(boolean value) {
+        return value ? "true" : "false";
+    }
+
+    /**
+     * Converts the given {@code value} to a String that Java can read in as a literal, appending the result to
+     * {@code sb}. This uses 4 chars for "true" or 5 chars for "false".
+     * This also accepts {@link StringBuffer}, {@link java.nio.CharBuffer}, and other CharSequence and Appendable types.
+     *
+     * @param sb a non-null StringBuilder (or similar) that will be modified (appended to)
+     * @param value any boolean
+     * @return {@code sb}, with the encoded {@code value} appended
+     * @param <T> any type that is both a CharSequence and an Appendable, such as StringBuilder, StringBuffer, or CharBuffer
+     */
+    public static <T extends CharSequence & Appendable> T appendReadable(T sb, boolean value) {
+        try {
+            sb.append(value ? "true" : "false");
+        } catch (IOException ignored) {
+        }
+        return sb;
+    }
+
+    /**
+     * Given a boolean array and a delimiter to separate the items of that array, produces a String containing all
+     * booleans from elements, in a way Java can read each item as a literal, separated by delimiter.
+     *
+     * @param delimiter the separator to put between values
+     * @param elements  a boolean array; if null, this returns an empty String
+     * @return a String containing all values in elements, written as "true" or "false", separated by delimiter
+     */
+    public static String joinReadable(CharSequence delimiter, boolean[] elements) {
+        if (elements == null || elements.length == 0)
+            return "";
+        StringBuilder sb = new StringBuilder(elements.length * (5 + delimiter.length()));
+        appendReadable(sb, elements[0]);
+        for (int i = 1; i < elements.length; i++) {
+            sb.append(delimiter);
+            appendReadable(sb, elements[i]);
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Given a boolean array, a delimiter to separate the items of that array, and a StringBuilder to append to, appends to
+     * the StringBuilder all values from elements, in a way Java can read each item as a literal, separated by delimiter.
+     * This also accepts {@link StringBuffer}, {@link java.nio.CharBuffer}, and other CharSequence and Appendable types.
+     *
+     * @param sb        the StringBuilder (or similar) to append to; if null, this returns null
+     * @param delimiter the separator to put between values
+     * @param elements  a boolean array; if null, this returns sb without changes
+     * @return {@code sb}, with {@code elements} appended
+     * @param <T> any type that is both a CharSequence and an Appendable, such as StringBuilder, StringBuffer, or CharBuffer
+     */
+    public static <T extends CharSequence & Appendable> T appendJoinedReadable(T sb, CharSequence delimiter, boolean[] elements) {
+        if (sb == null || elements == null || elements.length == 0)
+            return sb;
+        appendReadable(sb, elements[0]);
+        try {
+            for (int i = 1; i < elements.length; i++) {
+                sb.append(delimiter);
+                appendReadable(sb, elements[i]);
+            }
+        } catch (IOException ignored) {
+        }
+        return sb;
+    }
+
+    /**
+     * Reads either "true" from source and returns true, or returns false.
+     *
+     * @param source a CharSequence, such as a String, containing either the text "true" to return true or anything else to return false
+     * @return the boolean that source represents
+     */
+    public static boolean readBooleanReadable(final CharSequence source) {
+        return readBooleanReadable(source, 0, source == null ? 0 : source.length());
+    }
+
+    /**
+     * Reads either "true" from source and returns true, or returns false.
+     *
+     * @param source a CharSequence, such as a String, containing either the text "true" to return true or anything else to return false
+     * @param start  the (inclusive) first character position in source to read
+     * @param end    the (exclusive) last character position in source to read
+     * @return the boolean that source represents
+     */
+    public static boolean readBooleanReadable(CharSequence source, int start, int end) {
+        int len;
+        if (source == null || start < 0 || end <= 4 || end - start <= 4 || (len = source.length()) - start <= 4 || end > len)
+            return false;
+        return source.charAt(start) == 't' && source.charAt(start + 1) == 'r'
+                && source.charAt(start + 2) == 'u' && source.charAt(start + 3) == 'e';
+    }
+
+    /**
+     * Given a String containing boolean items in Java syntax, separated by instances of delimiter, returns those values
+     * as a boolean array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
+     *
+     * @param source     a String of boolean literals (as in Java source code), separated by a delimiter, with no trailing delimiter
+     * @param delimiter  the String that separates values in the source
+     * @param startIndex the first index, inclusive, in source to split from
+     * @param endIndex   the last index, exclusive, in source to split from
+     * @return a boolean array of the values found in source
+     */
+    public static boolean[] booleanSplitReadable(String source, String delimiter, int startIndex, int endIndex) {
+        if (source == null || delimiter == null || delimiter.isEmpty() || endIndex <= startIndex || startIndex < 0 || startIndex >= source.length())
+            return new boolean[0];
+        int amount = count(source, delimiter, startIndex, endIndex);
+        if (amount <= 0)
+            return new boolean[]{readBooleanReadable(source, startIndex, endIndex)};
+        boolean[] splat = new boolean[amount + 1];
+        int dl = delimiter.length()+1, idx = startIndex - dl, idx2;
+        for (int i = 0; i < amount; i++) {
+            splat[i] = readBooleanReadable(source, idx + dl, idx = source.indexOf('f', idx + dl));
+        }
+        if ((idx2 = source.indexOf('f', idx + dl)) < 0 || idx2 >= endIndex) {
+            splat[amount] = readBooleanReadable(source, idx + dl, Math.min(source.length(), endIndex));
+        } else {
+            splat[amount] = readBooleanReadable(source, idx + dl, idx2);
+        }
+        return splat;
+    }
+
+    /**
+     * Given a String containing boolean items in Java syntax, separated by instances of delimiter, returns those values
+     * as a boolean array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
+     *
+     * @param source    a String of boolean literals (as in Java source code), separated by a delimiter, with no trailing delimiter
+     * @param delimiter the String that separates values in the source
+     * @return a boolean array of the values found in source
+     */
+    public static boolean[] booleanSplitReadable(String source, String delimiter) {
+        return booleanSplitReadable(source, delimiter, 0, source == null ? 0 : source.length());
+    }
+
     /**
      * Scans repeatedly in {@code source} (only using the area from startIndex, inclusive, to endIndex, exclusive) for
      * the String {@code search}, not scanning the same char twice except as part of a larger String, and returns the
