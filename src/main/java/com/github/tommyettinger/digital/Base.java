@@ -5343,7 +5343,7 @@ public class Base {
     }
 
     /**
-     * Given a String containing int items in Java syntax, separated by instances of delimiter, returns those number
+     * Given a String containing int items in Java syntax, separated by instances of delimiter, returns those numbers
      * as an int array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * This is identical to calling {@link #intSplit(String, String)} on {@link #BASE10}.
      *
@@ -5498,7 +5498,7 @@ public class Base {
     }
 
     /**
-     * Given a String containing long items in Java syntax, separated by instances of delimiter, returns those number
+     * Given a String containing long items in Java syntax, separated by instances of delimiter, returns those numbers
      * as a long array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      *
      * @param source    a String of number literals (as in Java source code), separated by a delimiter, with no trailing delimiter
@@ -5581,7 +5581,7 @@ public class Base {
     }
 
     /**
-     * Given a String containing double items in Java syntax, separated by instances of delimiter, returns those number
+     * Given a String containing double items in Java syntax, separated by instances of delimiter, returns those numbers
      * as a double array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * This is identical to calling {@link #doubleSplit(String, String)} on {@link #BASE10}.
      *
@@ -5701,7 +5701,7 @@ public class Base {
     }
 
     /**
-     * Given a String containing float items in Java syntax, separated by instances of delimiter, returns those number
+     * Given a String containing float items in Java syntax, separated by instances of delimiter, returns those numbers
      * as a float array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * This is identical to calling {@link #floatSplit(String, String)} on {@link #BASE10}.
      *
@@ -5714,17 +5714,17 @@ public class Base {
     }
 
     /**
-     * Converts the given {@code number} to a String that Java can read in as a literal.
+     * Converts the given {@code value} to a String that Java can read in as a literal.
      * This writes a char literal as a Unicode escape every time, in single quotes.
      * Because the quartets {@code 000A}, {@code 000D}, {@code 0027}, and {@code 005C} aren't valid after a backslash-u
      * pair, this must write them using their escaped forms {@code \ n }, {@code \ r }, {@code \ ' }, and {@code \ \ }
      * (without any spaces).
      *
-     * @param number any char
-     * @return a new String containing {@code number} as a char literal in single quotes
+     * @param value any char
+     * @return a new String containing {@code value} as a char literal in single quotes
      */
-    public static String readable(char number) {
-        switch (number) {
+    public static String readable(char value) {
+        switch (value) {
             case '\r': return "'\\r'";
             case '\n': return "'\\n'";
             case '\'': return "'\\''";
@@ -5734,9 +5734,9 @@ public class Base {
         final char[] toEncoded = Base.BASE10.toEncoded;
         final int len = 3;
         for (int i = 0; i <= len; i++) {
-            int quotient = number >>> 4;
-            progress.setCharAt(len - i + 3, toEncoded[(number & 0xFFFF) - (quotient << 4)]);
-            number = (char) quotient;
+            int quotient = value >>> 4;
+            progress.setCharAt(len - i + 3, toEncoded[(value & 0xFFFF) - (quotient << 4)]);
+            value = (char) quotient;
         }
         progress.setCharAt(1, '\\');
         progress.setCharAt(2, 'u');
@@ -5746,7 +5746,7 @@ public class Base {
     }
 
     /**
-     * Converts the given {@code number} to a String that Java can read in as a literal, appending the result to
+     * Converts the given {@code value} to a String that Java can read in as a literal, appending the result to
      * {@code builder}. This writes a char literal as a Unicode escape every time, in single quotes.
      * Because the quartets {@code 000A}, {@code 000D}, {@code 0027}, and {@code 005C} aren't valid after a backslash-u
      * pair, this must write them using their escaped forms {@code \ n }, {@code \ r }, {@code \ ' }, and {@code \ \ }
@@ -5754,13 +5754,13 @@ public class Base {
      * This also accepts {@link StringBuffer}, {@link java.nio.CharBuffer}, and other CharSequence and Appendable types.
      *
      * @param builder a non-null StringBuilder (or similar) that will be modified (appended to)
-     * @param number  any char
-     * @return {@code builder}, with the encoded {@code number} appended as a char literal in single quotes
+     * @param value  any char
+     * @return {@code builder}, with the encoded {@code value} appended as a char literal in single quotes
      * @param <T> any type that is both a CharSequence and an Appendable, such as StringBuilder, StringBuffer, or CharBuffer
      */
-    public static <T extends CharSequence & Appendable> T appendReadable(T builder, char number) {
+    public static <T extends CharSequence & Appendable> T appendReadable(T builder, char value) {
         try {
-            switch (number) {
+            switch (value) {
                 case '\r':
                     builder.append("'\\r'"); return builder;
                 case '\n':
@@ -5774,9 +5774,9 @@ public class Base {
             final char[] toEncoded = Base.BASE10.toEncoded;
             final int len = 3;
             for (int i = 0; i <= len; i++) {
-                int quotient = number >>> 4;
-                progress.setCharAt(len - i + 3, toEncoded[(number & 0xFFFF) - (quotient << 4)]);
-                number = (char) quotient;
+                int quotient = value >>> 4;
+                progress.setCharAt(len - i + 3, toEncoded[(value & 0xFFFF) - (quotient << 4)]);
+                value = (char) quotient;
             }
             progress.setCharAt(1, '\\');
             progress.setCharAt(2, 'u');
@@ -5795,9 +5795,9 @@ public class Base {
      * pair, this must write them using their escaped forms {@code \ n }, {@code \ r }, {@code \ ' }, and {@code \ \ }
      * (without any spaces).
      *
-     * @param delimiter the separator to put between numbers
+     * @param delimiter the separator to put between values
      * @param elements  a char array; if null, this returns an empty String
-     * @return a String containing all numbers in elements, written as literals, separated by delimiter
+     * @return a String containing all values in elements, written as literals, separated by delimiter
      */
     public static String joinReadable(CharSequence delimiter, char[] elements) {
         if (elements == null || elements.length == 0)
@@ -5820,7 +5820,7 @@ public class Base {
      * This also accepts {@link StringBuffer}, {@link java.nio.CharBuffer}, and other CharSequence and Appendable types.
      *
      * @param sb        the StringBuilder (or similar) to append to; if null, this returns null
-     * @param delimiter the separator to put between numbers
+     * @param delimiter the separator to put between values
      * @param elements  a char array; if null, this returns sb without changes
      * @return {@code sb}, with {@code elements} appended
      * @param <T> any type that is both a CharSequence and an Appendable, such as StringBuilder, StringBuffer, or CharBuffer
@@ -5899,7 +5899,7 @@ public class Base {
     }
 
     /**
-     * Given a String containing char items in Java syntax, separated by instances of delimiter, returns those numbers
+     * Given a String containing char items in Java syntax, separated by instances of delimiter, returns those values
      * as a char array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * Note that this reads in chars as a specific subset of Java source code: single-quoted hex quartets escaped with a
      * backslash and {@code u}, separated by {@code delimiter} (which is almost always {@code ","} or {@code ", "}).
@@ -5908,7 +5908,7 @@ public class Base {
      * (without any spaces).
      *
      * @param source     a String of char literals (as in source code), separated by a delimiter, with no trailing delimiter
-     * @param delimiter  the String that separates numbers in the source
+     * @param delimiter  the String that separates values in the source
      * @param startIndex the first index, inclusive, in source to split from
      * @param endIndex   the last index, exclusive, in source to split from
      * @return a char array of the chars found in source
@@ -5933,7 +5933,7 @@ public class Base {
     }
 
     /**
-     * Given a String containing char items in Java syntax, separated by instances of delimiter, returns those number
+     * Given a String containing char items in Java syntax, separated by instances of delimiter, returns those values
      * as a char array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
      * Note that this reads in chars as a specific subset of Java source code: single-quoted hex quartets escaped with a
      * backslash and {@code u}, separated by {@code delimiter} (which is almost always {@code ","} or {@code ", "}).
@@ -5942,7 +5942,7 @@ public class Base {
      * (without any spaces).
      *
      * @param source    a String of char literals (as in source code), separated by a delimiter, with no trailing delimiter
-     * @param delimiter the String that separates numbers in the source
+     * @param delimiter the String that separates values in the source
      * @return a char array of the chars found in source
      */
     public static char[] charSplitReadable(String source, String delimiter) {
