@@ -6049,40 +6049,7 @@ public class Base {
         return source.charAt(start) == 't' && source.charAt(start + 1) == 'r'
                 && source.charAt(start + 2) == 'u' && source.charAt(start + 3) == 'e';
     }
-
-    /**
-     * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
-     * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
-     * and "on", but will also match any word starting with "t", "y", or "on".
-     *
-     * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
-     * @return the boolean that source represents
-     */
-    public static boolean readBooleanPermissive(final CharSequence source) {
-        return readBooleanPermissive(source, 0, source == null ? 0 : source.length());
-    }
-
-    /**
-     * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
-     * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
-     * and "on", but will also match any word starting with "t", "y", or "on".
-     *
-     * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
-     * @param start  the (inclusive) first character position in source to read
-     * @param end    the (exclusive) last character position in source to read
-     * @return the boolean that source represents
-     */
-    public static boolean readBooleanPermissive(CharSequence source, int start, int end) {
-        int len;
-        if (source == null || start < 0 || end <= 0 || end - start <= 0 || (len = source.length()) - start <= 0 || end > len)
-            return false;
-        return source.charAt(start) == 't' || source.charAt(start) == 'T'
-                || source.charAt(start) == 'y' || source.charAt(start) == 'Y' || source.charAt(start) == '1' ||
-                (end - start >= 2 &&
-                        (source.charAt(start) == 'o' || source.charAt(start) == 'O') &&
-                        (source.charAt(start + 1) == 'n' || source.charAt(start + 1) == 'N'));
-    }
-
+    
     /**
      * Given a String containing boolean items in Java syntax, separated by instances of delimiter, returns those values
      * as a boolean array. If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
@@ -6122,6 +6089,86 @@ public class Base {
      */
     public static boolean[] booleanSplitReadable(String source, String delimiter) {
         return booleanSplitReadable(source, delimiter, 0, source == null ? 0 : source.length());
+    }
+
+    /**
+     * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
+     * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
+     * and "on", but will also match any word starting with "t", "y", or "on".
+     *
+     * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
+     * @return the boolean that source represents
+     */
+    public static boolean readBooleanPermissive(final CharSequence source) {
+        return readBooleanPermissive(source, 0, source == null ? 0 : source.length());
+    }
+
+    /**
+     * If this can read a case-insensitive "t", "y", or "1", or this can read the case-insensitive two chars "on", at
+     * the start, this returns true; otherwise, it returns false. This is meant to match "t", "true", "y", "yes", "1",
+     * and "on", but will also match any word starting with "t", "y", or "on".
+     *
+     * @param source a CharSequence, such as a String, starting with "t", "y", "1", or "on", case-insensitive, to return true
+     * @param start  the (inclusive) first character position in source to read
+     * @param end    the (exclusive) last character position in source to read
+     * @return the boolean that source represents
+     */
+    public static boolean readBooleanPermissive(CharSequence source, int start, int end) {
+        int len;
+        if (source == null || start < 0 || end <= 0 || end - start <= 0 || (len = source.length()) - start <= 0 || end > len)
+            return false;
+        return source.charAt(start) == 't' || source.charAt(start) == 'T'
+                || source.charAt(start) == 'y' || source.charAt(start) == 'Y' || source.charAt(start) == '1' ||
+                (end - start >= 2 &&
+                        (source.charAt(start) == 'o' || source.charAt(start) == 'O') &&
+                        (source.charAt(start + 1) == 'n' || source.charAt(start + 1) == 'N'));
+    }
+
+    /**
+     * Given a String containing boolean items as {@link #readBooleanPermissive(CharSequence)} understands them,
+     * separated by instances of delimiter, returns those values as a boolean array.
+     * If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
+     * This is meant to match "t", "true", "y", "yes", "1",
+     * and "on", but will also match any word starting with "t", "y", or "on".
+     *
+     * @param source     a String of boolean literals (as {@link #readBooleanPermissive(CharSequence)} understands them), separated by a delimiter, with no trailing delimiter
+     * @param delimiter  the String that separates values in the source
+     * @param startIndex the first index, inclusive, in source to split from
+     * @param endIndex   the last index, exclusive, in source to split from
+     * @return a boolean array of the values found in source
+     */
+    public static boolean[] booleanSplitPermissive(String source, String delimiter, int startIndex, int endIndex) {
+        if (source == null || delimiter == null || delimiter.isEmpty() || endIndex <= startIndex || startIndex < 0 || startIndex >= source.length())
+            return new boolean[0];
+        int amount = count(source, delimiter, startIndex, endIndex);
+        if (amount <= 0)
+            return new boolean[]{readBooleanPermissive(source, startIndex, endIndex)};
+        boolean[] splat = new boolean[amount + 1];
+        int dl = delimiter.length()+1, idx = startIndex - dl, idx2;
+        for (int i = 0; i < amount; i++) {
+            splat[i] = readBooleanPermissive(source, idx + dl, idx = source.indexOf('f', idx + dl));
+        }
+        if ((idx2 = source.indexOf('f', idx + dl)) < 0 || idx2 >= endIndex) {
+            splat[amount] = readBooleanPermissive(source, idx + dl, Math.min(source.length(), endIndex));
+        } else {
+            splat[amount] = readBooleanPermissive(source, idx + dl, idx2);
+        }
+        return splat;
+    }
+
+    /**
+     * Given a String containing boolean items as {@link #readBooleanPermissive(CharSequence)} understands them,
+     * separated by instances of delimiter, returns those values as a boolean array.
+     * If source or delimiter is null, or if source or delimiter is empty, this returns an empty array.
+     * This is meant to match "t", "true", "y", "yes", "1",
+     * and "on", but will also match any word starting with "t", "y", or "on".
+     *
+     * @param source    a String of boolean literals (as {@link #readBooleanPermissive(CharSequence)} understands them), separated by a delimiter, with no trailing delimiter
+     * @param delimiter the String that separates values in the source
+     * @return a boolean array of the values found in source
+     */
+    public static boolean[] booleanSplitPermissive(String source, String delimiter) {
+        return booleanSplitPermissive(source, delimiter, 0, source == null ? 0 : source.length());
     }
 
     /**
